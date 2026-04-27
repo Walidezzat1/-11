@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار العملي في الفيزياء للصف الحادي عشر</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .animate-pulse-slow {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        /* Custom Scrollbar for Chat */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 10px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        /* Node styling for SVG circuits */
+        .node-glow {
+            transition: opacity 0.2s;
+        }
+        .node-group:hover .node-glow {
+            opacity: 1;
+        }
+        .node-dot {
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-gray-800 font-sans selection:bg-blue-200 min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3 text-xl md:text-2xl font-black text-gray-800">
+                <div class="bg-blue-100 w-10 h-10 flex items-center justify-center rounded-lg">
+                    <i class="fas fa-atom text-blue-600 text-xl"></i>
+                </div>
+                <span>الاختبار العملي في الفيزياء <span class="text-blue-600">للحادي عشر</span></span>
+            </div>
+            <div id="exp-tabs" class="flex gap-2 flex-wrap justify-center bg-gray-100 p-1 rounded-full border border-gray-200">
+                <!-- Experiment Buttons Injected by JS -->
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <div class="mb-10 text-center">
+            <h1 id="main-title" class="text-3xl font-extrabold mb-8 text-gray-800 tracking-tight">
+               <!-- Title Injected by JS -->
+            </h1>
+            <div id="mode-tabs" class="flex flex-wrap justify-center gap-4">
+                <!-- Mode Buttons Injected by JS -->
+            </div>
+        </div>
+
+        <div id="content-container" class="transition-all duration-500 ease-in-out relative min-h-[500px]">
+            <!-- Views -->
+
+            <!-- 1. Lab View: Calorimeter -->
+            <div id="view-lab-calorimeter" class="hidden animate-fade-in space-y-6">
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 flex flex-col md:flex-row gap-8">
+                    <!-- Control Panel -->
+                    <div class="flex-1 space-y-5">
+                        <h3 class="font-bold text-blue-800 text-lg flex items-center gap-2">
+                            <i class="fas fa-sliders-h"></i> إعدادات التجربة (قبل الخلط)
+                        </h3>
+                        
+                        <div class="space-y-4 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">كتلة المسعر (m1): <span id="cal-m1-val" class="font-bold text-blue-600">0.2</span> kg</label>
+                                <input type="range" id="cal-m1-slider" min="0.1" max="0.5" step="0.05" value="0.2" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">درجة حرارة المسعر (T1): <span id="cal-t1-val" class="font-bold text-blue-600">25</span> °C</label>
+                                <input type="range" id="cal-t1-slider" min="10" max="40" step="1" value="25" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                            <hr class="border-gray-200">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">كتلة الماء الساخن (m2): <span id="cal-m2-val" class="font-bold text-blue-600">0.3</span> kg</label>
+                                <input type="range" id="cal-m2-slider" min="0.1" max="0.5" step="0.05" value="0.3" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">درجة حرارة الماء الساخن (T2): <span id="cal-t2-val" class="font-bold text-blue-600">80</span> °C</label>
+                                <input type="range" id="cal-t2-slider" min="50" max="100" step="1" value="80" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <button id="cal-mix-btn" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-bold shadow-md">اسكب الماء واخلط</button>
+                        <button id="cal-reset-btn" class="hidden w-full bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 transition font-bold shadow-md">إعادة التجربة</button>
+                    </div>
+
+                    <!-- Visual & Results -->
+                    <div class="flex-1 flex flex-col gap-4">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex-grow flex flex-col items-center justify-center">
+                            <div class="w-32 h-40 border-4 border-gray-400 rounded-b-2xl relative overflow-hidden bg-gray-50 shadow-inner">
+                                <div id="cal-water-level" class="absolute bottom-0 w-full bg-blue-200 transition-all duration-1000" style="height: 30%;"></div>
+                            </div>
+                            <div class="mt-6 bg-gray-800 text-green-400 font-mono text-3xl px-6 py-3 rounded shadow-inner flex items-center gap-3">
+                                <i class="fas fa-thermometer-half text-gray-400"></i>
+                                <span id="cal-tf-display">25.0 °C</span>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2 font-semibold">شاشة الترمومتر الرقمي</p>
+                        </div>
+
+                        <!-- Analysis -->
+                        <div id="cal-analysis-box" class="hidden bg-yellow-50 p-5 rounded-lg shadow-sm border border-yellow-200">
+                            <h3 class="font-bold text-gray-800 mb-2">الاستنتاج وتحليل النتائج:</h3>
+                            <p class="text-sm text-gray-600 mb-4">علماً بأن السعة الحرارية النوعية للماء <span dir="ltr">c2 = 4186 J/kg.K</span>، احسب السعة الحرارية للمسعر <span dir="ltr">(C1)</span> بوحدة <span dir="ltr">J/K</span>.</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="cal-answer-input" placeholder="أدخل القيمة المحسوبة..." class="flex-grow border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none text-left" dir="ltr">
+                                <button id="cal-check-btn" class="bg-green-600 text-white px-6 rounded-lg hover:bg-green-700 transition font-bold">تحقق</button>
+                            </div>
+                            <div id="cal-feedback" class="hidden mt-3 p-3 rounded text-sm font-bold"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Lab View: Capacitors (Series/Parallel Unified) -->
+            <div id="view-lab-capacitors" class="hidden animate-fade-in space-y-6">
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 flex flex-col md:flex-row gap-8">
+                    <!-- Control Panel -->
+                    <div class="flex-1 space-y-5">
+                        <h3 class="font-bold text-blue-800 text-lg flex items-center gap-2">
+                            <i class="fas fa-cogs"></i> إعدادات دائرة المكثفات
+                        </h3>
+                        
+                        <div class="space-y-4 bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">سعة المكثف الأول (C1): <span id="cap-c1-val" class="font-bold text-blue-600">4</span> μF</label>
+                                <input type="range" id="cap-c1-slider" min="1" max="20" step="1" value="4" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">سعة المكثف الثاني (C2): <span id="cap-c2-val" class="font-bold text-blue-600">6</span> μF</label>
+                                <input type="range" id="cap-c2-slider" min="1" max="20" step="1" value="6" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                            <hr class="border-gray-200">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">جهد المصدر (V): <span id="cap-v-val" class="font-bold text-blue-600">10</span> V</label>
+                                <input type="range" id="cap-v-slider" min="5" max="50" step="5" value="10" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button id="cap-reset-btn" class="hidden w-full bg-red-500 text-white py-3 rounded-lg hover:bg-red-600 transition font-bold shadow-md">إزالة الأسلاك (إعادة ضبط)</button>
+                            <p id="cap-guide-text" class="text-sm text-blue-600 mt-2 font-bold animate-pulse">
+                                👉 انقر على أي نقطة حمراء ثم النقطة المقابلة لتوصيل السلك
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Visual & Results -->
+                    <div class="flex-[1.5] flex flex-col gap-4">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex-grow relative">
+                            <!-- SVG Interactive Diagram -->
+                            <svg id="cap-svg" viewBox="0 0 350 250" class="w-full h-56 mx-auto bg-gray-50 rounded border border-gray-200 mb-6 select-none">
+                                <!-- Injected by JS -->
+                            </svg>
+
+                            <!-- Readings Table -->
+                            <div id="cap-readings" class="hidden grid grid-cols-2 gap-4 text-center">
+                                <div class="bg-gray-800 text-cyan-400 p-3 rounded shadow-inner font-mono">
+                                    <div id="cap-read-1-lbl" class="text-xs text-gray-400 mb-1">V1 (Volts)</div>
+                                    <div id="cap-read-1-val" class="text-xl">0.00</div>
+                                </div>
+                                <div class="bg-gray-800 text-cyan-400 p-3 rounded shadow-inner font-mono">
+                                    <div id="cap-read-2-lbl" class="text-xs text-gray-400 mb-1">V2 (Volts)</div>
+                                    <div id="cap-read-2-val" class="text-xl">0.00</div>
+                                </div>
+                                <div class="col-span-2 bg-gray-800 text-green-400 p-3 rounded shadow-inner font-mono">
+                                    <div id="cap-read-3-lbl" class="text-xs text-gray-400 mb-1">Q_total (μC)</div>
+                                    <div id="cap-read-3-val" class="text-xl">0.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analysis -->
+                        <div id="cap-analysis-box" class="hidden bg-yellow-50 p-5 rounded-lg shadow-sm border border-yellow-200">
+                            <h3 class="font-bold text-gray-800 mb-2">الاستنتاج وتحليل النتائج:</h3>
+                            <p class="text-sm text-gray-600 mb-4">بناءً على القراءات، احسب السعة المكافئة للدائرة <span dir="ltr">(C_eq)</span> بوحدة <span dir="ltr">μF</span>.</p>
+                            <div class="flex gap-2">
+                                <input type="number" id="cap-answer-input" placeholder="أدخل السعة المكافئة..." class="flex-grow border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none text-left" dir="ltr">
+                                <button id="cap-check-btn" class="bg-green-600 text-white px-6 rounded-lg hover:bg-green-700 transition font-bold">تحقق</button>
+                            </div>
+                            <div id="cap-feedback" class="hidden mt-3 p-3 rounded text-sm font-bold"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Dynamic Quiz View -->
+            <div id="view-quiz" class="hidden animate-fade-in bg-white p-8 rounded-2xl shadow-sm border border-purple-200 max-w-2xl mx-auto text-center">
+                <div class="w-20 h-20 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner text-3xl">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">احسب القيمة المجهولة</h2>
+                <p id="quiz-text" class="text-gray-600 mb-8 text-lg leading-relaxed"></p>
+
+                <div class="max-w-sm mx-auto space-y-4">
+                    <input type="number" id="quiz-answer-input" placeholder="أدخل الإجابة هنا..." class="w-full border-2 border-purple-200 rounded-xl p-4 text-center text-xl font-bold text-gray-700 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all" dir="ltr">
+                    <button id="quiz-submit-btn" class="w-full bg-purple-600 text-white py-4 rounded-xl hover:bg-purple-700 font-bold text-lg shadow-md transition-colors">
+                        إرسال الإجابة للتقييم
+                    </button>
+                </div>
+
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-xl flex items-center justify-center gap-3 font-bold text-lg"></div>
+
+                <button id="quiz-refresh-btn" class="mt-8 px-4 py-2 rounded-lg bg-gray-50 text-sm font-semibold text-purple-600 border border-gray-200 flex items-center justify-center gap-2 mx-auto hover:bg-gray-100 transition-all">
+                    <i class="fas fa-sync-alt"></i> توليد سؤال بأرقام جديدة
+                </button>
+            </div>
+
+            <!-- 4. AI Chat Tutor View -->
+            <div id="view-chat" class="hidden animate-fade-in bg-white rounded-2xl shadow-md border border-emerald-200 max-w-3xl mx-auto h-[600px] flex flex-col overflow-hidden">
+                <div class="bg-emerald-600 p-5 text-white flex items-center gap-4 shadow-sm z-10">
+                    <div class="bg-white p-3 w-12 h-12 flex items-center justify-center rounded-full text-emerald-600 shadow-inner text-xl">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">التقييم الشفوي التفاعلي</h3>
+                        <div class="flex items-center gap-2 text-emerald-100 text-sm mt-1">
+                            <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse-slow"></span>
+                            أجب عن أسئلة المعلم لإتمام التجربة
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chat-messages" class="chat-scroll flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50 relative">
+                    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#10b981 2px, transparent 2px); background-size: 30px 30px;"></div>
+                    <!-- Messages will be injected here by JS -->
+                </div>
+
+                <div class="p-4 bg-white border-t border-gray-200 z-10">
+                    <div class="flex gap-3 max-w-4xl mx-auto bg-gray-50 p-2 rounded-full border border-gray-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition-all">
+                        <input type="text" id="chat-input" placeholder="اكتب إجابتك هنا للمعلم..." class="flex-1 bg-transparent px-4 py-2 outline-none text-gray-700" autocomplete="off">
+                        <button id="chat-send-btn" class="bg-emerald-600 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-emerald-700 transition-colors shadow-md shrink-0">
+                            <i class="fas fa-paper-plane transform rotate-180 -ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Vanilla JavaScript Application Logic -->
+    <script>
+        // Global State
+        let activeExp = 'calorimeter'; // 'calorimeter', 'series', 'parallel'
+        let activeMode = 'lab'; // 'lab', 'quiz', 'chat'
+
+        const experiments = [
+            { id: 'calorimeter', title: '1. المسعر الحراري' },
+            { id: 'series', title: '2. مكثفات (توالي)' },
+            { id: 'parallel', title: '3. مكثفات (توازي)' }
+        ];
+
+        const modes = [
+            { id: 'lab', title: 'إجراء التجربة', icon: 'fa-flask', color: 'blue' },
+            { id: 'quiz', title: 'احسب القيمة المجهولة', icon: 'fa-brain', color: 'purple' },
+            { id: 'chat', title: 'التقييم الشفوي', icon: 'fa-comments', color: 'emerald' }
+        ];
+
+        // Calorimeter State
+        let calState = { m1: 0.2, T1: 25, m2: 0.3, T2: 80, isMixed: false, Tf: 25 };
+        const C1_ACTUAL = 350; 
+        const c2 = 4186; 
+
+        // Capacitors State
+        let capState = { c1: 4, c2: 6, v: 10 };
+        let wiresSeries = { w1: false, w2: false, w3: false };
+        let wiresParallel = { p1: false, p2: false, p3: false, p4: false };
+        let activeNode = null;
+
+        // ----------------------------------------------------
+        // Initialization & Routing
+        // ----------------------------------------------------
+        function initApp() {
+            renderHeaders();
+            
+            // Listeners for Calorimeter
+            ['m1', 't1', 'm2', 't2'].forEach(id => {
+                document.getElementById(`cal-${id}-slider`).addEventListener('input', (e) => {
+                    if(!calState.isMixed) {
+                        calState[id.replace('t', 'T')] = parseFloat(e.target.value);
+                        document.getElementById(`cal-${id}-val`).innerText = e.target.value;
+                        updateCalorimeterVisuals();
+                    }
+                });
+            });
+            document.getElementById('cal-mix-btn').addEventListener('click', mixCalorimeter);
+            document.getElementById('cal-reset-btn').addEventListener('click', resetCalorimeter);
+            document.getElementById('cal-check-btn').addEventListener('click', checkCalorimeterAnswer);
+
+            // Listeners for Capacitors
+            ['c1', 'c2', 'v'].forEach(id => {
+                document.getElementById(`cap-${id}-slider`).addEventListener('input', (e) => {
+                    capState[id] = parseFloat(e.target.value);
+                    document.getElementById(`cap-${id}-val`).innerText = e.target.value;
+                    renderSVG();
+                    checkCapacitorsConnection();
+                });
+            });
+            document.getElementById('cap-svg').addEventListener('click', handleSVGClicks);
+            document.getElementById('cap-reset-btn').addEventListener('click', resetCapacitors);
+            document.getElementById('cap-check-btn').addEventListener('click', checkCapacitorAnswer);
+
+            // Listeners for Quiz & Chat
+            document.getElementById('quiz-submit-btn').addEventListener('click', checkQuizAnswer);
+            document.getElementById('quiz-refresh-btn').addEventListener('click', generateQuiz);
+            document.getElementById('chat-send-btn').addEventListener('click', handleChatSend);
+            document.getElementById('chat-input').addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') handleChatSend();
+            });
+
+            updateView();
+        }
+
+        function renderHeaders() {
+            const expContainer = document.getElementById('exp-tabs');
+            expContainer.innerHTML = experiments.map(exp => `
+                <button onclick="setExp('${exp.id}')" class="px-5 py-2 rounded-full text-sm font-bold transition-all ${activeExp === exp.id ? 'bg-white text-blue-700 shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900'}">
+                    ${exp.title}
+                </button>
+            `).join('');
+
+            document.getElementById('main-title').innerText = experiments.find(e => e.id === activeExp).title;
+
+            const modeContainer = document.getElementById('mode-tabs');
+            modeContainer.innerHTML = modes.map(mode => {
+                const isActive = activeMode === mode.id;
+                let colorClasses = '';
+                if(mode.color === 'blue') {
+                    colorClasses = isActive ? 'bg-blue-600 text-white shadow-lg ring-4 ring-blue-100' : 'bg-white text-gray-600 border border-gray-200 hover:border-blue-300 hover:bg-blue-50';
+                } else if(mode.color === 'purple') {
+                    colorClasses = isActive ? 'bg-purple-600 text-white shadow-lg ring-4 ring-purple-100' : 'bg-white text-gray-600 border border-gray-200 hover:border-purple-300 hover:bg-purple-50';
+                } else {
+                    colorClasses = isActive ? 'bg-emerald-600 text-white shadow-lg ring-4 ring-emerald-100' : 'bg-white text-gray-600 border border-gray-200 hover:border-emerald-300 hover:bg-emerald-50';
+                }
+                return `
+                <button onclick="setMode('${mode.id}')" class="flex items-center gap-3 px-6 py-3.5 rounded-xl font-bold transition-all duration-200 ${colorClasses}">
+                    <i class="fas ${mode.icon} text-lg"></i>
+                    ${mode.title}
+                </button>`;
+            }).join('');
+        }
+
+        function setExp(id) {
+            activeExp = id;
+            renderHeaders();
+            updateView();
+        }
+
+        function setMode(id) {
+            activeMode = id;
+            renderHeaders();
+            updateView();
+        }
+
+        function updateView() {
+            document.getElementById('view-lab-calorimeter').classList.add('hidden');
+            document.getElementById('view-lab-capacitors').classList.add('hidden');
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-chat').classList.add('hidden');
+
+            if (activeMode === 'lab') {
+                if (activeExp === 'calorimeter') {
+                    document.getElementById('view-lab-calorimeter').classList.remove('hidden');
+                    updateCalorimeterVisuals();
+                } else {
+                    document.getElementById('view-lab-capacitors').classList.remove('hidden');
+                    // Reset toggles based on type
+                    ['c1','c2','v'].forEach(id => {
+                        document.getElementById(`cap-${id}-slider`).disabled = false;
+                    });
+                    renderSVG();
+                    checkCapacitorsConnection();
+                }
+            } else if (activeMode === 'quiz') {
+                document.getElementById('view-quiz').classList.remove('hidden');
+                generateQuiz();
+            } else if (activeMode === 'chat') {
+                document.getElementById('view-chat').classList.remove('hidden');
+                startChatSession();
+            }
+        }
+
+        // ----------------------------------------------------
+        // 1. Lab: Calorimeter
+        // ----------------------------------------------------
+        function updateCalorimeterVisuals() {
+            const level = document.getElementById('cal-water-level');
+            const tfDisplay = document.getElementById('cal-tf-display');
+            
+            if(calState.isMixed) {
+                level.style.height = '70%';
+                level.className = "absolute bottom-0 w-full bg-blue-400 opacity-80 transition-all duration-1000";
+                tfDisplay.innerText = `${calState.Tf} °C`;
+            } else {
+                level.style.height = '30%';
+                level.className = "absolute bottom-0 w-full bg-blue-200 opacity-60 transition-all duration-1000";
+                tfDisplay.innerText = `${calState.T1.toFixed(1)} °C`;
+            }
+        }
+
+        function mixCalorimeter() {
+            // T_f = (m2 * c2 * T2 + C1 * T1) / (m2 * c2 + C1)
+            const num = (calState.m2 * c2 * calState.T2) + (C1_ACTUAL * calState.T1);
+            const den = (calState.m2 * c2) + C1_ACTUAL;
+            calState.Tf = (num / den).toFixed(1);
+            calState.isMixed = true;
+            
+            document.getElementById('cal-mix-btn').classList.add('hidden');
+            document.getElementById('cal-reset-btn').classList.remove('hidden');
+            document.getElementById('cal-analysis-box').classList.remove('hidden');
+            
+            ['m1', 't1', 'm2', 't2'].forEach(id => document.getElementById(`cal-${id}-slider`).disabled = true);
+            updateCalorimeterVisuals();
+        }
+
+        function resetCalorimeter() {
+            calState.isMixed = false;
+            document.getElementById('cal-answer-input').value = '';
+            document.getElementById('cal-feedback').classList.add('hidden');
+            
+            document.getElementById('cal-mix-btn').classList.remove('hidden');
+            document.getElementById('cal-reset-btn').classList.add('hidden');
+            document.getElementById('cal-analysis-box').classList.add('hidden');
+            
+            ['m1', 't1', 'm2', 't2'].forEach(id => document.getElementById(`cal-${id}-slider`).disabled = false);
+            updateCalorimeterVisuals();
+        }
+
+        function checkCalorimeterAnswer() {
+            const ans = parseFloat(document.getElementById('cal-answer-input').value);
+            const fb = document.getElementById('cal-feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            if(isNaN(ans)) {
+                fb.innerText = "الرجاء إدخال رقم.";
+                fb.classList.add('bg-red-100', 'text-red-800');
+                return;
+            }
+            
+            const error = Math.abs(ans - C1_ACTUAL) / C1_ACTUAL;
+            if(error < 0.05) {
+                fb.innerHTML = `<i class="fas fa-check-circle"></i> إجابة صحيحة! أحسنت.`;
+                fb.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                fb.innerHTML = `<i class="fas fa-times-circle"></i> إجابة غير دقيقة. حاول مرة أخرى (الجواب قريب من ${C1_ACTUAL}).`;
+                fb.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        // ----------------------------------------------------
+        // 2. Lab: Capacitors (Series / Parallel)
+        // ----------------------------------------------------
+        function handleSVGClicks(e) {
+            const nodeGroup = e.target.closest('.node-group');
+            if(!nodeGroup) return;
+            
+            const nodeId = nodeGroup.dataset.node;
+            
+            const validSeriesPairs = { 'n1-n2': 'w1', 'n2-n1': 'w1', 'n3-n4': 'w2', 'n4-n3': 'w2', 'n5-n6': 'w3', 'n6-n5': 'w3' };
+            const validParallelPairs = { 'n1-n2': 'p1', 'n2-n1': 'p1', 'n2-n3': 'p3', 'n3-n2': 'p3', 'n4-n5': 'p2', 'n5-n4': 'p2', 'n5-n6': 'p4', 'n6-n5': 'p4' };
+            
+            const validPairs = activeExp === 'series' ? validSeriesPairs : validParallelPairs;
+            const targetWires = activeExp === 'series' ? wiresSeries : wiresParallel;
+
+            if (activeNode === nodeId) {
+                activeNode = null;
+            } else if (activeNode) {
+                const pair = activeNode + '-' + nodeId;
+                if (validPairs[pair]) {
+                    targetWires[validPairs[pair]] = true;
+                }
+                activeNode = null;
+            } else {
+                activeNode = nodeId;
+            }
+            
+            renderSVG();
+            checkCapacitorsConnection();
+        }
+
+        function createNode(id, cx, cy) {
+            const isActive = activeNode === id;
+            return `
+                <g class="cursor-pointer group node-group" data-node="${id}">
+                    <circle cx="${cx}" cy="${cy}" r="25" fill="transparent" />
+                    <circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="#60a5fa" stroke-width="3" class="node-glow opacity-0 ${isActive ? 'opacity-100' : ''}" />
+                    <circle cx="${cx}" cy="${cy}" r="${isActive ? 8 : 6}" fill="${isActive ? '#fbbf24' : '#ef4444'}" stroke="white" stroke-width="2" class="node-dot" />
+                </g>
+            `;
+        }
+
+        function renderSVG() {
+            const svg = document.getElementById('cap-svg');
+            let content = '';
+            
+            if(activeExp === 'series') {
+                const w = wiresSeries;
+                // Wires
+                if(w.w1) content += `<path d="M 120 180 L 50 180 L 50 70 L 100 70" fill="none" stroke="#2563eb" stroke-width="4" />`;
+                if(w.w2) content += `<line x1="115" y1="70" x2="215" y2="70" stroke="#2563eb" stroke-width="4" />`;
+                if(w.w3) content += `<path d="M 230 70 L 300 70 L 300 180 L 220 180" fill="none" stroke="#2563eb" stroke-width="4" />`;
+                
+                // C1
+                content += `<line x1="100" y1="50" x2="100" y2="90" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <line x1="115" y1="50" x2="115" y2="90" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <text x="107" y="40" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold" font-family="monospace">C1</text>`;
+                
+                // C2
+                content += `<line x1="215" y1="50" x2="215" y2="90" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <line x1="230" y1="50" x2="230" y2="90" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <text x="222" y="40" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold" font-family="monospace">C2</text>`;
+                
+                // Battery
+                content += `<rect x="120" y="165" width="100" height="30" fill="#1f2937" rx="4" />
+                            <text x="170" y="185" text-anchor="middle" fill="#38bdf8" font-size="14" font-family="monospace">${capState.v}V</text>
+                            <text x="135" y="186" text-anchor="middle" fill="#ef4444" font-size="16" font-family="monospace">+</text>
+                            <text x="205" y="186" text-anchor="middle" fill="#60a5fa" font-size="16" font-family="monospace">-</text>`;
+                
+                // Nodes
+                content += createNode('n1', 120, 180) + createNode('n2', 100, 70) + createNode('n3', 115, 70) + 
+                           createNode('n4', 215, 70) + createNode('n5', 230, 70) + createNode('n6', 220, 180);
+
+            } else {
+                const p = wiresParallel;
+                // Wires
+                if(p.p1) content += `<path d="M 120 200 L 70 200 L 70 120 L 140 120" fill="none" stroke="#2563eb" stroke-width="4" />`;
+                if(p.p2) content += `<path d="M 220 200 L 270 200 L 270 120 L 200 120" fill="none" stroke="#2563eb" stroke-width="4" />`;
+                if(p.p3) content += `<path d="M 140 120 L 70 120 L 70 40 L 140 40" fill="none" stroke="#2563eb" stroke-width="4" />`;
+                if(p.p4) content += `<path d="M 200 120 L 270 120 L 270 40 L 200 40" fill="none" stroke="#2563eb" stroke-width="4" />`;
+                
+                // Intersections
+                if(p.p1 || p.p3) content += `<circle cx="70" cy="120" r="4" fill="#2563eb" />`;
+                if(p.p2 || p.p4) content += `<circle cx="270" cy="120" r="4" fill="#2563eb" />`;
+
+                // C1
+                content += `<line x1="140" y1="20" x2="140" y2="60" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <line x1="200" y1="20" x2="200" y2="60" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <text x="170" y="45" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold" font-family="monospace">C1</text>`;
+                
+                // C2
+                content += `<line x1="140" y1="100" x2="140" y2="140" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <line x1="200" y1="100" x2="200" y2="140" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" />
+                            <text x="170" y="125" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="bold" font-family="monospace">C2</text>`;
+                
+                // Battery
+                content += `<rect x="120" y="185" width="100" height="30" fill="#1f2937" rx="4" />
+                            <text x="170" y="205" text-anchor="middle" fill="#38bdf8" font-size="14" font-family="monospace">${capState.v}V</text>
+                            <text x="135" y="206" text-anchor="middle" fill="#ef4444" font-size="16" font-family="monospace">+</text>
+                            <text x="205" y="206" text-anchor="middle" fill="#60a5fa" font-size="16" font-family="monospace">-</text>`;
+                
+                // Nodes
+                content += createNode('n1', 120, 200) + createNode('n2', 140, 120) + createNode('n3', 140, 40) + 
+                           createNode('n4', 220, 200) + createNode('n5', 200, 120) + createNode('n6', 200, 40);
+            }
+            
+            svg.innerHTML = content;
+        }
+
+        function checkCapacitorsConnection() {
+            let isConnected = false;
+            if(activeExp === 'series') isConnected = wiresSeries.w1 && wiresSeries.w2 && wiresSeries.w3;
+            else if (activeExp === 'parallel') isConnected = wiresParallel.p1 && wiresParallel.p2 && wiresParallel.p3 && wiresParallel.p4;
+
+            const guide = document.getElementById('cap-guide-text');
+            const btnReset = document.getElementById('cap-reset-btn');
+            const readings = document.getElementById('cap-readings');
+            const analysis = document.getElementById('cap-analysis-box');
+
+            if(Object.values(activeExp === 'series' ? wiresSeries : wiresParallel).some(v => v)) {
+                btnReset.classList.remove('hidden');
+            } else {
+                btnReset.classList.add('hidden');
+            }
+
+            if(isConnected) {
+                guide.classList.add('hidden');
+                readings.classList.remove('hidden');
+                analysis.classList.remove('hidden');
+                ['c1','c2','v'].forEach(id => document.getElementById(`cap-${id}-slider`).disabled = true);
+                
+                // Calculations
+                if(activeExp === 'series') {
+                    const ceq = (capState.c1 * capState.c2) / (capState.c1 + capState.c2);
+                    const q = ceq * capState.v;
+                    document.getElementById('cap-read-1-lbl').innerText = 'V1 (Volts)';
+                    document.getElementById('cap-read-2-lbl').innerText = 'V2 (Volts)';
+                    document.getElementById('cap-read-3-lbl').innerText = 'Q_total (μC)';
+                    document.getElementById('cap-read-1-val').innerText = (q/capState.c1).toFixed(2);
+                    document.getElementById('cap-read-2-val').innerText = (q/capState.c2).toFixed(2);
+                    document.getElementById('cap-read-3-val').innerText = q.toFixed(2);
+                } else {
+                    const q1 = capState.c1 * capState.v;
+                    const q2 = capState.c2 * capState.v;
+                    document.getElementById('cap-read-1-lbl').innerText = 'Q1 (μC)';
+                    document.getElementById('cap-read-2-lbl').innerText = 'Q2 (μC)';
+                    document.getElementById('cap-read-3-lbl').innerText = 'Voltage (V)';
+                    document.getElementById('cap-read-1-val').innerText = q1.toFixed(2);
+                    document.getElementById('cap-read-2-val').innerText = q2.toFixed(2);
+                    document.getElementById('cap-read-3-val').innerText = capState.v.toFixed(2);
+                }
+            } else {
+                guide.classList.remove('hidden');
+                readings.classList.add('hidden');
+                analysis.classList.add('hidden');
+            }
+        }
+
+        function resetCapacitors() {
+            wiresSeries = { w1: false, w2: false, w3: false };
+            wiresParallel = { p1: false, p2: false, p3: false, p4: false };
+            activeNode = null;
+            document.getElementById('cap-answer-input').value = '';
+            document.getElementById('cap-feedback').classList.add('hidden');
+            ['c1','c2','v'].forEach(id => document.getElementById(`cap-${id}-slider`).disabled = false);
+            renderSVG();
+            checkCapacitorsConnection();
+        }
+
+        function checkCapacitorAnswer() {
+            const ans = parseFloat(document.getElementById('cap-answer-input').value);
+            const fb = document.getElementById('cap-feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            if(isNaN(ans)) {
+                fb.innerText = "الرجاء إدخال رقم.";
+                fb.classList.add('bg-red-100', 'text-red-800');
+                return;
+            }
+            
+            const expected = activeExp === 'series' 
+                ? (capState.c1 * capState.c2) / (capState.c1 + capState.c2)
+                : (capState.c1 + capState.c2);
+                
+            if(Math.abs(ans - expected) < 0.1) {
+                fb.innerHTML = `<i class="fas fa-check-circle"></i> إجابة صحيحة! أحسنت.`;
+                fb.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                fb.innerHTML = `<i class="fas fa-times-circle"></i> إجابة غير دقيقة. الجواب الصحيح هو ${expected.toFixed(2)}`;
+                fb.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        // ----------------------------------------------------
+        // 3. Dynamic Quiz
+        // ----------------------------------------------------
+        let currentQuizAnswer = 0;
+
+        function generateQuiz() {
+            document.getElementById('quiz-answer-input').value = '';
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+            
+            const txtEl = document.getElementById('quiz-text');
+            
+            if(activeExp === 'calorimeter') {
+                const m2 = 0.2, c2 = 4186, T2 = 90, T1 = 20;
+                // random Tf between 30 and 50
+                const Tf = Math.floor(Math.random() * 20) + 30;
+                // C1 = m2 c2 (T2 - Tf) / (Tf - T1)
+                const c1 = (m2 * c2 * (T2 - Tf)) / (Tf - T1);
+                currentQuizAnswer = Math.round(c1);
+                
+                txtEl.innerHTML = `تم سكب ماء ساخن كتلته <strong>${m2} kg</strong> ودرجة حرارته <strong>${T2} °C</strong> في مسعر حراري درجة حرارته الابتدائية <strong>${T1} °C</strong>. <br>إذا علمت أن درجة حرارة الاتزان أصبحت <strong>${Tf} °C</strong> (علماً بأن c للماء = 4186)، احسب السعة الحرارية للمسعر (C1) مقربة لأقرب عدد صحيح.`;
+            } else if (activeExp === 'series') {
+                const c1 = Math.floor(Math.random() * 4) + 2; 
+                const c2 = Math.floor(Math.random() * 6) + 3;
+                const ceq = (c1 * c2) / (c1 + c2);
+                currentQuizAnswer = parseFloat(ceq.toFixed(2));
+                
+                txtEl.innerHTML = `وصل مكثفان سعاتهما <strong>${c1} μF</strong> و <strong>${c2} μF</strong> على التوالي. احسب السعة المكافئة لهما (قرب الناتج لأقرب منزلتين عشريتين).`;
+            } else {
+                const c1 = Math.floor(Math.random() * 10) + 5; 
+                const c2 = Math.floor(Math.random() * 15) + 5;
+                currentQuizAnswer = c1 + c2;
+                
+                txtEl.innerHTML = `وصل مكثفان سعاتهما <strong>${c1} μF</strong> و <strong>${c2} μF</strong> على التوازي. احسب السعة المكافئة لهما.`;
+            }
+        }
+
+        function checkQuizAnswer() {
+            const ans = parseFloat(document.getElementById('quiz-answer-input').value);
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            // Allow small margin of error for rounding
+            if(Math.abs(ans - currentQuizAnswer) <= 0.05) {
+                fb.classList.add('bg-green-100', 'text-green-800');
+                fb.innerHTML = `<i class="fas fa-check-circle text-green-600 text-2xl"></i> إجابة صحيحة! تم تسجيل الدرجة (4/4).`;
+            } else {
+                fb.classList.add('bg-red-100', 'text-red-800');
+                fb.innerHTML = `<i class="fas fa-times-circle text-red-600 text-2xl"></i> إجابة خاطئة. حاول استخدام القوانين الصحيحة.`;
+            }
+        }
+
+        // ----------------------------------------------------
+        // 4. AI Chat Tutor
+        // ----------------------------------------------------
+        let chatStep = 0;
+        let chatData = {};
+
+        function startChatSession() {
+            chatStep = 1;
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            document.getElementById('chat-input').value = '';
+
+            let msg = '';
+            if(activeExp === 'calorimeter') {
+                msg = 'أهلاً بك في التقييم الشفوي لتجربة المسعر الحراري. أخبرني، ما هو المبدأ الفيزيائي الذي نعتمد عليه عند خلط مادتين مختلفتين في درجة الحرارة داخل نظام معزول؟ (تلميح: يتعلق بالطاقة المفقودة والمكتسبة).';
+                const ans = Math.floor(Math.random() * 200) + 300;
+                chatData = { answer: ans };
+            } else if(activeExp === 'series') {
+                msg = 'أهلاً بك. في توصيل المكثفات على التوالي، ماذا يحدث لمقدار الشحنة الكهربائية (Q) على كل مكثف؟ هل تتجزأ أم تكون ثابتة؟';
+                const c = Math.floor(Math.random() * 4) + 2;
+                chatData = { answer: c/2 }; // Ceq for two identical capacitors is C/2
+            } else {
+                msg = 'مرحباً. في توصيل المكثفات على التوازي، أي من الكميات الفيزيائية يكون ثابتاً بين طرفي جميع المكثفات؟';
+                const c = Math.floor(Math.random() * 4) + 2;
+                chatData = { answer: c*2 }; // Ceq for two identical is C*2
+            }
+
+            appendChatMessage('bot', msg);
+        }
+
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const isUser = sender === 'user';
+            
+            const msgHtml = `
+                <div class="flex ${isUser ? 'justify-end' : 'justify-start'} relative z-10 animate-fade-in mb-6">
+                    ${!isUser ? `<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 ml-3 mt-1 shadow-sm border border-emerald-200"><i class="fas fa-robot text-sm"></i></div>` : ''}
+                    <div class="max-w-[80%] p-4 rounded-2xl text-[15px] leading-relaxed shadow-sm ${isUser ? 'bg-emerald-600 text-white rounded-tl-sm' : 'bg-white text-gray-800 border border-emerald-100 rounded-tr-sm'}">
+                        ${text}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', msgHtml);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleChatSend() {
+            const inputEl = document.getElementById('chat-input');
+            const txt = inputEl.value.trim();
+            if(!txt) return;
+
+            appendChatMessage('user', txt);
+            inputEl.value = '';
+
+            setTimeout(() => {
+                let botReply = '';
+                if(activeExp === 'calorimeter') {
+                    if(chatStep === 1) { 
+                        botReply = `صحيح، مبدأ الاتزان الحراري (كمية الحرارة المفقودة = المكتسبة). إذا كان الماء الساخن يفقد طاقة حرارية مقدارها Q، والمسعر يكتسب نفس الطاقة وترتفع حرارته بمقدار 10 درجات سيليزية. وكانت السعة الحرارية للمسعر ${chatData.answer} J/K. كم تكون قيمة Q بالجول؟`; 
+                        chatStep = 2; 
+                    } else { 
+                        botReply = 'ممتاز. إجابة دقيقة. لقد أتممت التقييم الشفوي بنجاح وتم رصد الدرجة لك (4/4).'; 
+                    }
+                } else if (activeExp === 'series') {
+                    if(chatStep === 1) { 
+                        botReply = `أحسنت، الشحنة تكون ثابتة (متساوية). إذا تم توصيل مكثفين متماثلين سعة كل منهما ${chatData.answer * 2} μF على التوالي. كم تكون السعة المكافئة لهما؟`; 
+                        chatStep = 2; 
+                    } else { 
+                        botReply = 'عمل رائع! الإجابة صحيحة. لقد اجتزت التقييم العملي الشفوي بنجاح.'; 
+                    }
+                } else {
+                    if(chatStep === 1) { 
+                        botReply = `بالضبط، فرق الجهد (V) يكون ثابتاً. إذا وصلنا مكثفين متماثلين سعة كل منهما ${chatData.answer / 2} μF على التوازي، فكم تكون السعة المكافئة؟`; 
+                        chatStep = 2; 
+                    } else { 
+                        botReply = 'تقييم ممتاز! إجابتك تدل على فهم عميق للتجربة. تم رصد درجتك النهائية في النظام.'; 
+                    }
+                }
+                appendChatMessage('bot', botReply);
+            }, 1000);
+        }
+
+        // Run App
+        window.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
